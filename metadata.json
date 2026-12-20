@@ -1,0 +1,8 @@
+{
+  "name": "科学小探险家",
+  "description": "趣味卡通科学闯关游戏，覆盖四年级科学知识，助力小学生在探险中掌握空气与植物奥秘。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+  background-color: #1b4332;
+  color: #0f172a;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+@keyframes leafSway {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(8deg);
+  }
+}
+
+@keyframes fireflyPulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.9) translate(0, 0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15) translate(4px, -6px);
+  }
+}
+
+@keyframes pulseNode {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.85), 0 8px 16px rgba(0, 0, 0, 0.25);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 14px rgba(74, 222, 128, 0), 0 12px 24px rgba(0, 0, 0, 0.32);
+  }
+}
+
+@keyframes flashGreen {
+  0%, 100% {
+    background-color: #90EE90;
+    border-color: #22c55e;
+    transform: scale(1);
+  }
+  25%, 75% {
+    background-color: #4ade80;
+    border-color: #15803d;
+    transform: scale(1.03);
+  }
+  50% {
+    background-color: #bbf7d0;
+    border-color: #16a34a;
+    transform: scale(1.01);
+  }
+}
+
+@keyframes shakeRed {
+  0%, 100% {
+    transform: translateX(0);
+    background-color: #FF6347;
+    color: #ffffff;
+    border-color: #dc2626;
+  }
+  15%, 45%, 75% {
+    transform: translateX(-8px);
+    background-color: #FF6347;
+    color: #ffffff;
+  }
+  30%, 60%, 90% {
+    transform: translateX(8px);
+    background-color: #ef4444;
+    color: #ffffff;
+  }
+}
+
+@keyframes popCelebrate {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(16px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes walkHop {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.2s ease-in-out infinite;
+}
+
+.animate-leaf-sway {
+  animation: leafSway 4.5s ease-in-out infinite;
+}
+
+.animate-firefly {
+  animation: fireflyPulse 2.8s ease-in-out infinite;
+}
+
+.animate-pulse-node {
+  animation: pulseNode 1.6s ease-in-out infinite;
+}
+
+.animate-flash-green {
+  animation: flashGreen 0.85s ease-in-out;
+}
+
+.animate-shake-red {
+  animation: shakeRed 0.5s ease-in-out;
+}
+
+.animate-pop-celebrate {
+  animation: popCelebrate 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-walk-hop {
+  animation: walkHop 0.45s ease-in-out infinite;
+}
+
+.btn-cartoon {
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease;
+}
+
+.btn-cartoon:active:not(:disabled) {
+  transform: scale(0.94) translateY(2px);
+}
+
+/* Fairy Tale Morning Forest Animations & Atmospheric Lighting */
+@keyframes godRayShimmer {
+  0%, 100% {
+    opacity: 0.32;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 0.52;
+    transform: translateY(-5px) scale(1.02);
+  }
+}
+
+@keyframes mistDrift {
+  0% {
+    transform: translateX(-4%);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateX(4%);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(-4%);
+    opacity: 0.35;
+  }
+}
+
+@keyframes fairytaleGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.45));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(134, 239, 172, 0.75));
+  }
+}
+
+.god-rays-overlay {
+  background: repeating-linear-gradient(
+    118deg,
+    rgba(254, 240, 138, 0.18) 0px,
+    rgba(254, 240, 138, 0.22) 40px,
+    transparent 60px,
+    transparent 120px,
+    rgba(255, 243, 190, 0.16) 150px,
+    transparent 190px
+  );
+  animation: godRayShimmer 8s ease-in-out infinite;
+}
+
+.mist-drift-layer {
+  background: radial-gradient(ellipse at 50% 100%, rgba(240, 253, 244, 0.48) 0%, rgba(209, 250, 229, 0.28) 45%, transparent 75%);
+  animation: mistDrift 16s ease-in-out infinite;
+}
+
+.fairytale-glow {
+  animation: fairytaleGlow 3.5s ease-in-out infinite;
+}
+
+/* Forest vines & subtle wood patterns */
+.forest-bg-texture {
+  background-image: 
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(254, 240, 138, 0.12) 0%, transparent 35%),
+    radial-gradient(circle at 50% 80%, rgba(34, 197, 94, 0.15) 0%, transparent 50%);
+}
+
