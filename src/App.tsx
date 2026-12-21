@@ -1113,6 +1113,7 @@ export function App() {
                       lastLessonId: activeLesson.id,
                       lastQuestionIndex: currentQIndex,
                     });
+                    setShowLessonKnowledgeCard(false);
                     setScreen("MAP");
                   }}
                   className="btn-cartoon bg-[#87CEEB] hover:bg-[#6ec3e8] border-3 border-slate-900 rounded-2xl px-3.5 py-1.5 font-black text-slate-900 text-sm shadow-[0_4px_0_#0f172a] whitespace-nowrap shrink-0"
@@ -1162,7 +1163,7 @@ export function App() {
                   }}
                   className="btn-cartoon bg-[#FFD700] hover:bg-[#ffe033] border-3 border-slate-900 rounded-2xl px-3.5 py-1.5 font-black text-slate-900 text-xs sm:text-sm shadow-[0_4px_0_#0f172a]"
                 >
-                  {showLessonKnowledgeCard ? "🔼 收起知识卡" : "💡 本课全部知识点"}
+                  {showLessonKnowledgeCard ? "↩️ 返回答题" : "💡 本课全部知识点"}
                 </button>
                 <div className="bg-[#F0FDF4] border-3 border-slate-900 rounded-2xl px-3 py-1 font-black text-emerald-800 text-sm tabular-nums">
                   🏆 得分: {score}
@@ -1173,31 +1174,34 @@ export function App() {
               </div>
             </div>
 
-            {/* 可展开的【本课全部知识点学习锦囊】 */}
-            {showLessonKnowledgeCard && (
-              <div className="bg-[#F0FDF4] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_8px_0_#0f172a] animate-pop-celebrate">
-                <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-3">
-                  <h3 className="font-black text-emerald-950 text-base sm:text-lg flex items-center gap-2">
+            {/* 【本课全部知识点学习锦囊】独立视图（只显示知识点，隐藏题目） */}
+            {showLessonKnowledgeCard ? (
+              <div className="bg-[#F0FDF4] border-4 border-slate-900 rounded-3xl p-5 sm:p-7 shadow-[0_8px_0_#0f172a] animate-pop-celebrate">
+                <div className="flex items-center justify-between gap-2 border-b-2 border-slate-900 pb-3 mb-4">
+                  <h3 className="font-black text-emerald-950 text-base sm:text-xl flex items-center gap-2">
                     <span>📖</span>
                     <span>{activeLesson.lessonTitle} · 本课全知识点学习锦囊</span>
                   </h3>
                   <button
-                    onClick={() => setShowLessonKnowledgeCard(false)}
-                    className="text-xs font-black bg-white border-2 border-slate-900 rounded-lg px-2 py-0.5"
+                    onClick={() => {
+                      soundFX.playClick();
+                      setShowLessonKnowledgeCard(false);
+                    }}
+                    className="btn-cartoon text-xs sm:text-sm font-black bg-white hover:bg-amber-50 border-2 border-slate-900 rounded-xl px-3 py-1 shrink-0"
                   >
-                    收起
+                    返回答题
                   </button>
                 </div>
 
-                <div className="space-y-3 text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                <div className="space-y-4 text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
                   <div>
                     <span className="font-black text-slate-900">🎯 学习目标：</span>
                     {activeLesson.learningGoals.join("；")}
                   </div>
 
                   <div>
-                    <div className="font-black text-slate-900 mb-1">📌 核心知识点拆解：</div>
-                    <ul className="list-disc pl-5 space-y-1">
+                    <div className="font-black text-slate-900 mb-1.5">📌 核心知识点拆解：</div>
+                    <ul className="list-disc pl-5 space-y-1.5">
                       {activeLesson.corePoints.map((cp, idx) => (
                         <li key={idx}>
                           <strong className="text-emerald-900">{cp.title}</strong>：{cp.content}
@@ -1208,9 +1212,9 @@ export function App() {
 
                   {activeLesson.experiments.length > 0 && (
                     <div>
-                      <div className="font-black text-slate-900 mb-1">🔬 核心实验探究：</div>
+                      <div className="font-black text-slate-900 mb-1.5">🔬 核心实验探究：</div>
                       {activeLesson.experiments.map((exp, idx) => (
-                        <div key={idx} className="bg-white/80 border-2 border-slate-900 rounded-xl p-2.5 mb-1.5">
+                        <div key={idx} className="bg-white/85 border-2 border-slate-900 rounded-xl p-3 mb-2">
                           <div><strong>【实验】</strong>{exp.name}</div>
                           <div><strong>【现象】</strong>{exp.phenomenon}</div>
                           <div><strong>【结论】</strong>{exp.conclusion}</div>
@@ -1220,7 +1224,7 @@ export function App() {
                   )}
 
                   {activeLesson.misconceptions.length > 0 && (
-                    <div className="bg-[#FFF5F5] border-2 border-red-500 rounded-xl p-2.5 text-red-900">
+                    <div className="bg-[#FFF5F5] border-2 border-red-500 rounded-xl p-3 text-red-900">
                       <span className="font-black">⚠️ 避坑易错提醒：</span>
                       {activeLesson.misconceptions.map((m, idx) => (
                         <div key={idx} className="mt-1">
@@ -1231,191 +1235,205 @@ export function App() {
                     </div>
                   )}
 
-                  <div className="bg-[#FFF9DB] border-2 border-slate-900 rounded-xl p-2.5 font-black text-amber-950">
+                  <div className="bg-[#FFF9DB] border-2 border-slate-900 rounded-xl p-3 font-black text-amber-950">
                     🌟 本课速记口诀：{activeLesson.mnemonic}
                   </div>
                 </div>
-              </div>
-            )}
 
-            {/* Progress Bar with Moving Scientist Character */}
-            <div className="bg-white border-4 border-slate-900 rounded-3xl px-5 pt-6 pb-4 shadow-[0_7px_0_#0f172a]">
-              <div className="flex items-center justify-between text-xs sm:text-sm font-black text-slate-700 mb-3 flex-wrap gap-2">
-                <span className="tabular-nums flex items-center gap-1.5">
-                  <span className="bg-[#E0F7FA] border-2 border-slate-900 rounded-xl px-2.5 py-1 text-sky-950 font-black">
-                    🗺️ 全册大冒险总进度: 已答对 {completedQCount} / {TOTAL_QUESTIONS_COUNT} 题 ({totalProgressPct}%)
-                  </span>
-                </span>
-                <span className="bg-[#FFD700] border-2 border-slate-900 rounded-xl px-3 py-1 text-slate-900 tabular-nums flex items-center gap-1.5">
-                  <span>🚩 本关：第 <strong>{currentQIndex + 1}</strong> / {levelTotal} 题</span>
-                  <span className="bg-white border border-slate-900 rounded-lg px-2 py-0.5 text-xs font-black text-slate-900">
-                    {currentQ.type === "judgment"
-                      ? `⚖️ 判断题 (第 ${currentQIndex - 9} / 5 题)`
-                      : `📝 选择题 (第 ${currentQIndex + 1} / 10 题)`}
-                  </span>
-                </span>
-              </div>
-
-              <div className="relative h-6 bg-slate-200 border-3 border-slate-900 rounded-full mt-6 mb-1">
-                <div
-                  className="h-full rounded-full transition-all duration-500 ease-out"
-                  style={{
-                    width: `${levelProgressPct}%`,
-                    background: "linear-gradient(90deg, #90EE90 0%, #FFD700 100%)"
-                  }}
-                />
-                <div
-                  className={`absolute -top-9 -translate-x-1/2 transition-all duration-500 ease-out ${
-                    answerStatus === "CORRECT" ? "animate-walk-hop" : ""
-                  }`}
-                  style={{ left: `${levelProgressPct}%` }}
-                >
-                  <LittleScientistAvatar
-                    size={48}
-                    mood={answerStatus === "CORRECT" ? "excited" : answerStatus === "WRONG" ? "thinking" : "happy"}
-                  />
-                </div>
-                <div className="absolute -right-2 -top-5 text-2xl select-none">🏁</div>
-              </div>
-
-              <div className="flex justify-between items-center text-[11px] font-black text-slate-500 mt-2">
-                <span>🟢 第1题 起步</span>
-                <span className="text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-2 py-0.5">
-                  本关共15题：第1~10题为选择题 · 第11~15题为判断题
-                </span>
-                <span>🏁 第15题 通关</span>
-              </div>
-            </div>
-
-            {/* Question Card */}
-            <div className="bg-white border-4 border-slate-900 rounded-[32px] p-5 sm:p-8 shadow-[0_10px_0_#0f172a]">
-              <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`border-2 border-slate-900 rounded-xl px-3 py-1 text-xs sm:text-sm font-black ${
-                      currentQ.type === "judgment"
-                        ? "bg-[#E0F7FA] text-sky-900"
-                        : "bg-[#FFF9DB] text-amber-900"
-                    }`}
-                  >
-                    {currentQ.type === "judgment" ? "⚖️【判断题】请判断对错" : "📝【选择题】单项选择"}
-                  </span>
-                  <span className="bg-[#87CEEB] border-2 border-slate-900 rounded-xl px-2.5 py-1 text-xs font-black text-slate-900">
-                    {isRetryAttempt ? "🔄 重试答题（+5分）" : "⭐ 首次答题（+10分）"}
-                  </span>
-                </div>
-                <span className="text-xs font-bold text-slate-500">
-                  对应知识点：{currentQ.relatedKnowledge}
-                </span>
-              </div>
-
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-relaxed mb-6">
-                {currentQ.question}
-              </h3>
-
-              <div className={currentQ.type === "judgment" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "flex flex-col gap-3.5"}>
-                {currentQ.shuffledOptions.map((optText, idx) => {
-                  const letters = ["A", "B", "C", "D"];
-                  const isSelected = selectedOption === optText;
-                  const isCorrectChoice = answerStatus === "CORRECT" && isSelected;
-                  const isWrongChoice = answerStatus === "WRONG" && isSelected;
-                  const isTrue = optText === "正确";
-
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => handleSelectOption(optText)}
-                      disabled={answerStatus !== "IDLE"}
-                      className={`btn-cartoon w-full text-left border-3.5 border-slate-900 rounded-2xl p-4 flex items-center gap-3.5 shadow-[0_5px_0_#0f172a] transition-all ${
-                        isCorrectChoice
-                          ? "animate-flash-green bg-[#90EE90] text-slate-900"
-                          : isWrongChoice
-                          ? "animate-shake-red bg-[#FF6347] text-white"
-                          : currentQ.type === "judgment"
-                          ? isTrue
-                            ? "bg-[#F0FDF4] hover:bg-[#dcfce7] text-slate-900"
-                            : "bg-[#FFF5F5] hover:bg-[#fee2e2] text-slate-900"
-                          : "bg-slate-50 hover:bg-[#E0F7FA] text-slate-900"
-                      }`}
-                    >
-                      <span
-                        className={`w-11 h-11 rounded-xl border-2.5 border-slate-900 flex items-center justify-center font-black text-lg shrink-0 ${
-                          isWrongChoice
-                            ? "bg-white text-red-600"
-                            : currentQ.type === "judgment"
-                            ? isTrue
-                              ? "bg-emerald-400 text-slate-900"
-                              : "bg-rose-400 text-white"
-                            : "bg-[#FFD700] text-slate-900"
-                        }`}
-                      >
-                        {currentQ.type === "judgment" ? (isTrue ? "✅" : "❌") : letters[idx]}
-                      </span>
-                      <span className="text-base sm:text-xl font-extrabold leading-snug flex-1">
-                        {currentQ.type === "judgment" ? `${optText} (${isTrue ? "对" : "错"})` : optText}
-                      </span>
-                      {isCorrectChoice && (
-                        <span className="text-xl font-black shrink-0">✅ +{isRetryAttempt ? 5 : 10}分</span>
-                      )}
-                      {isWrongChoice && <span className="text-xl font-black shrink-0">❌</span>}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {answerStatus === "CORRECT" && (
-                <div className="mt-5 bg-[#90EE90] border-3 border-slate-900 rounded-2xl p-4 flex items-center justify-between font-black text-slate-900 animate-pop-celebrate">
-                  <div className="flex items-center gap-2 text-base sm:text-lg">
-                    <span>🎉</span>
-                    <span>回答正确！获得 +{isRetryAttempt ? 5 : 10} 分，小科学家继续前进！</span>
-                  </div>
-                  <span className="text-xs sm:text-sm">正在前往下一题...</span>
-                </div>
-              )}
-
-              {answerStatus === "WRONG" && (
-                <div className="mt-6 bg-[#FFF9DB] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_6px_0_#0f172a] animate-pop-celebrate">
-                  <div className="flex items-center gap-2 text-[#FF6347] font-black text-lg mb-2">
-                    <span>🤔</span>
-                    <span>答错啦！小科学家原地思考，来看看本课科学解析：</span>
-                  </div>
-
-                  {/* 错题自动收录提示 */}
-                  <div className="bg-[#FFF5F5] border-2 border-red-300 rounded-xl px-3 py-2 text-xs font-bold text-red-950 flex items-center justify-between gap-2 mb-3">
-                    <span className="flex items-center gap-1.5">
-                      <span>📕</span>
-                      <span>本题已自动归纳进<strong>【错题本】</strong>，随时可前往集中特训消灭！</span>
-                    </span>
-                    <button
-                      onClick={() => {
-                        soundFX.playClick();
-                        setShowWrongQuestionsModal(true);
-                      }}
-                      className="bg-red-500 hover:bg-red-600 text-white rounded-lg px-2.5 py-1 text-xs font-black shadow-xs shrink-0 cursor-pointer"
-                    >
-                      查看错题本
-                    </button>
-                  </div>
-
-                  <div className="bg-[#F0FDF4] border-2 border-slate-900 rounded-xl p-3 font-black text-emerald-900 text-sm sm:text-base mb-2.5">
-                    ✅ 正确答案：{currentQ.answer}
-                  </div>
-
-                  <p className="text-slate-800 font-bold text-sm sm:text-base leading-relaxed mb-4">
-                    📖 <strong>科学解析：</strong>
-                    {currentQ.explanation}
-                  </p>
-
+                <div className="mt-5 flex justify-center">
                   <button
-                    onClick={handleRetryQuestion}
-                    className="btn-cartoon bg-[#FFD700] hover:bg-[#ffe033] border-3 border-slate-900 rounded-2xl px-6 py-3 font-black text-slate-900 text-base sm:text-lg shadow-[0_5px_0_#0f172a] inline-flex items-center gap-2"
+                    onClick={() => {
+                      soundFX.playClick();
+                      setShowLessonKnowledgeCard(false);
+                    }}
+                    className="btn-cartoon bg-[#FFD700] hover:bg-[#ffe033] border-3 border-slate-900 rounded-2xl px-6 py-2.5 font-black text-slate-900 text-sm sm:text-base shadow-[0_5px_0_#0f172a]"
                   >
-                    <span>🔄</span>
-                    <span>我学会了，再试一次（重试答对 +5分）</span>
+                    ↩️ 看完了，返回继续答题
                   </button>
                 </div>
-              )}
-            </div>
+              </div>
+            ) : (
+              <>
+                {/* Progress Bar with Moving Scientist Character */}
+                <div className="bg-white border-4 border-slate-900 rounded-3xl px-5 pt-6 pb-4 shadow-[0_7px_0_#0f172a]">
+                  <div className="flex items-center justify-between text-xs sm:text-sm font-black text-slate-700 mb-3 flex-wrap gap-2">
+                    <span className="tabular-nums flex items-center gap-1.5">
+                      <span className="bg-[#E0F7FA] border-2 border-slate-900 rounded-xl px-2.5 py-1 text-sky-950 font-black">
+                        🗺️ 全册大冒险总进度: 已答对 {completedQCount} / {TOTAL_QUESTIONS_COUNT} 题 ({totalProgressPct}%)
+                      </span>
+                    </span>
+                    <span className="bg-[#FFD700] border-2 border-slate-900 rounded-xl px-3 py-1 text-slate-900 tabular-nums flex items-center gap-1.5">
+                      <span>🚩 本关：第 <strong>{currentQIndex + 1}</strong> / {levelTotal} 题</span>
+                      <span className="bg-white border border-slate-900 rounded-lg px-2 py-0.5 text-xs font-black text-slate-900">
+                        {currentQ.type === "judgment"
+                          ? `⚖️ 判断题 (第 ${currentQIndex - 9} / 5 题)`
+                          : `📝 选择题 (第 ${currentQIndex + 1} / 10 题)`}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="relative h-6 bg-slate-200 border-3 border-slate-900 rounded-full mt-6 mb-1">
+                    <div
+                      className="h-full rounded-full transition-all duration-500 ease-out"
+                      style={{
+                        width: `${levelProgressPct}%`,
+                        background: "linear-gradient(90deg, #90EE90 0%, #FFD700 100%)"
+                      }}
+                    />
+                    <div
+                      className={`absolute -top-9 -translate-x-1/2 transition-all duration-500 ease-out ${
+                        answerStatus === "CORRECT" ? "animate-walk-hop" : ""
+                      }`}
+                      style={{ left: `${levelProgressPct}%` }}
+                    >
+                      <LittleScientistAvatar
+                        size={48}
+                        mood={answerStatus === "CORRECT" ? "excited" : answerStatus === "WRONG" ? "thinking" : "happy"}
+                      />
+                    </div>
+                    <div className="absolute -right-2 -top-5 text-2xl select-none">🏁</div>
+                  </div>
+
+                  <div className="flex justify-between items-center text-[11px] font-black text-slate-500 mt-2">
+                    <span>🟢 第1题 起步</span>
+                    <span className="text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-2 py-0.5">
+                      本关共15题：第1~10题为选择题 · 第11~15题为判断题
+                    </span>
+                    <span>🏁 第15题 通关</span>
+                  </div>
+                </div>
+
+                {/* Question Card */}
+                <div className="bg-white border-4 border-slate-900 rounded-[32px] p-5 sm:p-8 shadow-[0_10px_0_#0f172a]">
+                  <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`border-2 border-slate-900 rounded-xl px-3 py-1 text-xs sm:text-sm font-black ${
+                          currentQ.type === "judgment"
+                            ? "bg-[#E0F7FA] text-sky-900"
+                            : "bg-[#FFF9DB] text-amber-900"
+                        }`}
+                      >
+                        {currentQ.type === "judgment" ? "⚖️【判断题】请判断对错" : "📝【选择题】单项选择"}
+                      </span>
+                      <span className="bg-[#87CEEB] border-2 border-slate-900 rounded-xl px-2.5 py-1 text-xs font-black text-slate-900">
+                        {isRetryAttempt ? "🔄 重试答题（+5分）" : "⭐ 首次答题（+10分）"}
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-slate-500">
+                      对应知识点：{currentQ.relatedKnowledge}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-relaxed mb-6">
+                    {currentQ.question}
+                  </h3>
+
+                  <div className={currentQ.type === "judgment" ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "flex flex-col gap-3.5"}>
+                    {currentQ.shuffledOptions.map((optText, idx) => {
+                      const letters = ["A", "B", "C", "D"];
+                      const isSelected = selectedOption === optText;
+                      const isCorrectChoice = answerStatus === "CORRECT" && isSelected;
+                      const isWrongChoice = answerStatus === "WRONG" && isSelected;
+                      const isTrue = optText === "正确";
+
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => handleSelectOption(optText)}
+                          disabled={answerStatus !== "IDLE"}
+                          className={`btn-cartoon w-full text-left border-3.5 border-slate-900 rounded-2xl p-4 flex items-center gap-3.5 shadow-[0_5px_0_#0f172a] transition-all ${
+                            isCorrectChoice
+                              ? "animate-flash-green bg-[#90EE90] text-slate-900"
+                              : isWrongChoice
+                              ? "animate-shake-red bg-[#FF6347] text-white"
+                              : currentQ.type === "judgment"
+                              ? isTrue
+                                ? "bg-[#F0FDF4] hover:bg-[#dcfce7] text-slate-900"
+                                : "bg-[#FFF5F5] hover:bg-[#fee2e2] text-slate-900"
+                              : "bg-slate-50 hover:bg-[#E0F7FA] text-slate-900"
+                          }`}
+                        >
+                          <span
+                            className={`w-11 h-11 rounded-xl border-2.5 border-slate-900 flex items-center justify-center font-black text-lg shrink-0 ${
+                              isWrongChoice
+                                ? "bg-white text-red-600"
+                                : currentQ.type === "judgment"
+                                ? isTrue
+                                  ? "bg-emerald-400 text-slate-900"
+                                  : "bg-rose-400 text-white"
+                                : "bg-[#FFD700] text-slate-900"
+                            }`}
+                          >
+                            {currentQ.type === "judgment" ? (isTrue ? "✅" : "❌") : letters[idx]}
+                          </span>
+                          <span className="text-base sm:text-xl font-extrabold leading-snug flex-1">
+                            {currentQ.type === "judgment" ? `${optText} (${isTrue ? "对" : "错"})` : optText}
+                          </span>
+                          {isCorrectChoice && (
+                            <span className="text-xl font-black shrink-0">✅ +{isRetryAttempt ? 5 : 10}分</span>
+                          )}
+                          {isWrongChoice && <span className="text-xl font-black shrink-0">❌</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answerStatus === "CORRECT" && (
+                    <div className="mt-5 bg-[#90EE90] border-3 border-slate-900 rounded-2xl p-4 flex items-center justify-between font-black text-slate-900 animate-pop-celebrate">
+                      <div className="flex items-center gap-2 text-base sm:text-lg">
+                        <span>🎉</span>
+                        <span>回答正确！获得 +{isRetryAttempt ? 5 : 10} 分，小科学家继续前进！</span>
+                      </div>
+                      <span className="text-xs sm:text-sm">正在前往下一题...</span>
+                    </div>
+                  )}
+
+                  {answerStatus === "WRONG" && (
+                    <div className="mt-6 bg-[#FFF9DB] border-4 border-slate-900 rounded-3xl p-5 shadow-[0_6px_0_#0f172a] animate-pop-celebrate">
+                      <div className="flex items-center gap-2 text-[#FF6347] font-black text-lg mb-2">
+                        <span>🤔</span>
+                        <span>答错啦！小科学家原地思考，来看看本课科学解析：</span>
+                      </div>
+
+                      {/* 错题自动收录提示 */}
+                      <div className="bg-[#FFF5F5] border-2 border-red-300 rounded-xl px-3 py-2 text-xs font-bold text-red-950 flex items-center justify-between gap-2 mb-3">
+                        <span className="flex items-center gap-1.5">
+                          <span>📕</span>
+                          <span>本题已自动归纳进<strong>【错题本】</strong>，随时可前往集中特训消灭！</span>
+                        </span>
+                        <button
+                          onClick={() => {
+                            soundFX.playClick();
+                            setShowWrongQuestionsModal(true);
+                          }}
+                          className="bg-red-500 hover:bg-red-600 text-white rounded-lg px-2.5 py-1 text-xs font-black shadow-xs shrink-0 cursor-pointer"
+                        >
+                          查看错题本
+                        </button>
+                      </div>
+
+                      <div className="bg-[#F0FDF4] border-2 border-slate-900 rounded-xl p-3 font-black text-emerald-900 text-sm sm:text-base mb-2.5">
+                        ✅ 正确答案：{currentQ.answer}
+                      </div>
+
+                      <p className="text-slate-800 font-bold text-sm sm:text-base leading-relaxed mb-4">
+                        📖 <strong>科学解析：</strong>
+                        {currentQ.explanation}
+                      </p>
+
+                      <button
+                        onClick={handleRetryQuestion}
+                        className="btn-cartoon bg-[#FFD700] hover:bg-[#ffe033] border-3 border-slate-900 rounded-2xl px-6 py-3 font-black text-slate-900 text-base sm:text-lg shadow-[0_5px_0_#0f172a] inline-flex items-center gap-2"
+                      >
+                        <span>🔄</span>
+                        <span>我学会了，再试一次（重试答对 +5分）</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         )}
 
